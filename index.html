@@ -5,37 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>الفاظ</title>
   <meta name="description" content="چھ کوششوں میں پانچ حرفی اردو لفظ بوجھیں">
-  <meta name="theme-color" content="#1f3fae">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3fae'/%3E%3Cpath d='M16 4l12 12-12 12L4 16z' fill='%2335c4c4'/%3E%3Cpath d='M16 10l6 6-6 6-6-6z' fill='%23fff'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%236aaa64'/%3E%3Cpath d='M14 6h4v20h-4z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="frieze" aria-hidden="true"></div>
-  <header>
-    <h1>الفاظ</h1>
-    <button id="help-open" class="plain" type="button">کھیلنے کا طریقہ</button>
+  <header dir="rtl">
+    <h1 lang="ur">الفاظ</h1>
+    <button id="help-open" class="plain" type="button" data-text="help"></button>
+    <button id="language" class="plain" type="button" data-text="switchTo"></button>
   </header>
 
   <main>
-    <div id="board"></div>
+    <div id="board" dir="rtl" lang="ur"></div>
     <div id="status">
-      <p id="preview"></p>
+      <p id="preview" lang="ur"></p>
       <p id="message" role="status"></p>
-      <button id="again" type="button" hidden>دوبارہ کھیلیں</button>
+      <button id="again" type="button" data-text="again" hidden></button>
     </div>
-    <div id="keyboard"></div>
+    <div id="keyboard" dir="rtl"></div>
   </main>
 
   <dialog id="help" aria-labelledby="help-title">
-    <h2 id="help-title">کھیلنے کا طریقہ</h2>
-    <p>چھ کوششوں میں پانچ حرفی لفظ بوجھیں۔ خانے دائیں سے بائیں بھرتے ہیں۔</p>
+    <h2 id="help-title" data-text="help"></h2>
+    <p data-text="helpIntro"></p>
     <ul>
-      <li><span class="tile" data-state="correct">ل</span>حرف درست جگہ پر ہے</li>
-      <li><span class="tile" data-state="present">ف</span>حرف لفظ میں ہے، مگر کسی اور جگہ</li>
-      <li><span class="tile" data-state="absent">ب</span>حرف لفظ میں نہیں ہے</li>
+      <li><span class="tile" data-state="correct">ل</span><span data-text="helpCorrect"></span></li>
+      <li><span class="tile" data-state="present">ف</span><span data-text="helpPresent"></span></li>
+      <li><span class="tile" data-state="absent">ب</span><span data-text="helpAbsent"></span></li>
     </ul>
-    <p>آ، ؤ اور ئ الگ حروف گنے جاتے ہیں۔</p>
-    <form method="dialog"><button>بند کریں</button></form>
+    <p data-text="helpLetters"></p>
+    <form method="dialog"><button data-text="close"></button></form>
   </dialog>
 
   <script type="module" src="js/app.js"></script>
