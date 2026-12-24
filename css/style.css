@@ -31,7 +31,7 @@
   --absent: #787c7e;
   --ui: 'Vazirmatn', system-ui, sans-serif;
   --gap: 5px;
-  --header: 56px;
+  --header: 74px;
   --status: 64px;
   --key-height: 46px;
   --top: 14px;
@@ -55,7 +55,7 @@
   --absent: #3a3a3c;
 }
 @media (max-height: 640px) {
-  :root { --header: 48px; --status: 54px; --key-height: 40px; --top: 8px; }
+  :root { --header: 58px; --status: 54px; --key-height: 40px; --top: 8px; }
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -81,7 +81,10 @@ header {
   align-items: center;
   border-bottom: 1px solid var(--line);
 }
-h1 { font-size: 26px; font-weight: 700; line-height: 1; }
+h1 { line-height: 0; }
+.logo { display: block; height: calc(var(--header) - 22px); fill: currentColor; }
+.dot-correct { fill: var(--correct); }
+.dot-present { fill: var(--present); }
 
 .languages { justify-self: start; display: flex; padding: 3px; border-radius: 10px; background: var(--track); }
 .languages button {
@@ -97,6 +100,10 @@ h1 { font-size: 26px; font-weight: 700; line-height: 1; }
 .languages button:hover { color: var(--ink); }
 .languages [aria-pressed='true'] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .18); }
 [data-mode='dark'] .languages [aria-pressed='true'] { background: #4a4a4d; }
+
+@media (max-width: 350px) {
+  .languages button { min-width: 42px; padding: 0 6px; font-size: 13px; }
+}
 
 .tools { justify-self: end; display: flex; }
 .icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; }
