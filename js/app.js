@@ -1,5 +1,6 @@
 import { Game, MAX_GUESSES, WORD_LENGTH } from './game.js';
 import { KEY_ROWS, toLetter } from './letters.js';
+import { parseStats, recordGame, summarize } from './stats.js';
 import { STRINGS } from './strings.js';
 import { isAllowedGuess, pickAnswer } from './words.js';
 
@@ -21,6 +22,7 @@ let toastTimer;
 let busy = false; // true while a row is being revealed
 const keys = new Map();
 let lang = load('alfaaz-language') === 'en' ? 'en' : 'ur';
+let stats = parseStats(load('alfaaz-stats'));
 let status = null; // [string name, argument], kept so it can be redrawn in the other language
 
 const text = (name, arg) => {
@@ -52,12 +54,15 @@ function setLanguage(next) {
 // The starting mode is set in index.html: the saved choice, or else the device's setting.
 function toggleTheme() {
   const root = document.documentElement;
-  const change = () => {
+  crossfade(() => {
     root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark';
     save('alfaaz-theme', root.dataset.mode);
     renderTheme();
-  };
-  // Crossfade the whole page. Browsers without view transitions just switch.
+  });
+}
+
+// Fades the whole page through a change. Browsers without view transitions just switch.
+function crossfade(change) {
   if (reducedMotion.matches || !document.startViewTransition) return change();
   document.startViewTransition(change).ready.catch(() => {}); // rejects if a second click cuts it short
 }
@@ -82,6 +87,46 @@ function renderLanguage() {
   renderTheme();
   for (const node of document.querySelectorAll('[data-letter][data-state]')) labelLetter(node);
   if (status) message.textContent = text(...status);
+  renderHome();
+}
+
+const onHome = () => !$('home').hidden;
+
+// The address decides the screen, so the back button works: #play is the game, anything else is home.
+function showScreen() {
+  const playing = location.hash === '#play';
+  $('home').hidden = playing;
+  $('game').hidden = !playing;
+  $('home-open').hidden = !playing;
+  $('help-open').hidden = playing;
+  $('header-logo').classList.toggle('away', !playing);
+  renderHome();
+}
+
+function play() {
+  if (!busy && game.status !== 'playing') newGame();
+  location.hash = 'play';
+}
+
+function renderHome() {
+  const started = game && game.status === 'playing' && (game.guessCount > 0 || game.current.length > 0);
+  $('play').textContent = text(started || busy ? 'resume' : 'play');
+
+  const { played, winRate } = summarize(stats);
+  $('stat-played').textContent = text('number', played);
+  $('stat-rate').textContent = text('percent', winRate);
+  $('stat-streak').textContent = text('number', stats.streak);
+  $('stat-best').textContent = text('number', stats.bestStreak);
+
+  const most = Math.max(...stats.wins, 1);
+  $('win-bars').replaceChildren(...stats.wins.map((wins, i) => {
+    const row = el('li', '');
+    const bar = el('span', 'bar');
+    bar.style.setProperty('--share', wins / most);
+    row.setAttribute('aria-label', text('winsIn', [i + 1, wins]));
+    row.append(el('span', '', text('number', i + 1)), bar, el('span', '', text('number', wins)));
+    return row;
+  }));
 }
 
 function labelLetter(node) {
@@ -206,6 +251,11 @@ async function submit() {
   busy = true;
   const row = board.children[game.guessCount];
   const { letters, result } = game.submit();
+  if (game.status !== 'playing') {
+    // Saved before the reveal, so leaving early doesn't lose the result.
+    stats = recordGame(stats, game.status === 'won', game.guessCount);
+    save('alfaaz-stats', JSON.stringify(stats));
+  }
   await Promise.all([...row.children].map((tile, i) => revealTile(tile, letters[i], result[i], i * 230)));
   letters.forEach((letter, i) => markKey(letter, result[i]));
 
@@ -219,6 +269,7 @@ async function submit() {
   }
   again.hidden = game.status === 'playing';
   busy = false;
+  renderHome();
 }
 
 async function revealTile(tile, letter, state, delay) {
@@ -251,8 +302,11 @@ document.addEventListener('keydown', (e) => {
   if (help.open || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Enter') {
     if (e.target.closest?.('button')) return; // let a focused button do its own thing
-    if (game.status === 'playing') submit();
+    if (onHome()) play();
+    else if (game.status === 'playing') submit();
     else if (!busy) newGame();
+  } else if (onHome()) {
+    return;
   } else if (e.key === 'Backspace') {
     eraseLetter();
   } else if ([...e.key].length === 1) {
@@ -267,6 +321,9 @@ document.addEventListener('mousedown', (e) => {
 });
 
 again.addEventListener('click', newGame);
+$('play').addEventListener('click', play);
+$('home-open').addEventListener('click', () => location.replace('#home'));
+addEventListener('hashchange', () => crossfade(showScreen));
 for (const button of languageButtons) button.addEventListener('click', () => setLanguage(button.dataset.lang));
 $('theme').addEventListener('click', toggleTheme);
 $('help-open').addEventListener('click', () => help.showModal());
@@ -277,3 +334,4 @@ help.addEventListener('click', (e) => {
 buildKeyboard();
 renderLanguage();
 newGame();
+showScreen();

@@ -4,6 +4,7 @@ import { Game, scoreGuess } from '../js/game.js';
 import { splitWord, toLetter } from '../js/letters.js';
 import { ANSWERS } from '../js/answers.js';
 import { EXTRA_GUESSES } from '../js/guesses.js';
+import { parseStats, recordGame, summarize } from '../js/stats.js';
 import { isAllowedGuess } from '../js/words.js';
 
 const score = (guess, answer = 'الفاظ') =>
@@ -48,4 +49,19 @@ test('ends in a win or after six guesses', () => {
   const lost = new Game('الفاظ');
   for (let i = 0; i < 6; i++) play(lost, 'ببببب');
   assert.equal(lost.status, 'lost');
+});
+
+test('tracks streaks, win rate and wins by number of tries', () => {
+  let stats = parseStats(null);
+  assert.deepEqual(summarize(stats), { played: 0, winRate: 0 });
+  for (const [won, tries] of [[true, 3], [true, 1], [false, 6], [true, 6]]) stats = recordGame(stats, won, tries);
+  assert.deepEqual(stats, { streak: 1, bestStreak: 2, losses: 1, wins: [1, 0, 1, 0, 0, 1] });
+  assert.deepEqual(summarize(stats), { played: 4, winRate: 75 });
+  assert.deepEqual(parseStats(JSON.stringify(stats)), stats);
+});
+
+test('ignores damaged saved stats', () => {
+  for (const bad of ['{oops', 'null', '5', '{"wins":"x","streak":-1}', '{"wins":[1.5,null]}']) {
+    assert.deepEqual(parseStats(bad), parseStats(null), bad);
+  }
 });

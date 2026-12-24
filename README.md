@@ -22,6 +22,7 @@ npm test
 - `js/letters.js`: keyboard layout, typing on English and Arabic keyboards, splitting words into letters.
 - `js/game.js`: rules and scoring, with no browser code.
 - `js/strings.js`: interface text in Urdu and English.
+- `js/stats.js`: win counts and streaks, saved in the player's browser.
 - `js/app.js`: board, keyboard and animations.
 
 آ, ؤ and ئ count as their own letters, separate from ا, و and ی. Diacritics are ignored.
