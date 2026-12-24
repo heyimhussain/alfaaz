@@ -1,9 +1,9 @@
 # Word lists
 
-- `js/answers.js`: words that can be the answer. Common dictionary words, picked by hand to leave out
+- `www/js/answers.js`: words that can be the answer. Common dictionary words, picked by hand to leave out
   names, most English loanwords, offensive words and obscure terms. Everyday verb, adjective and pronoun forms
   (دیکھا, چھوٹی) are included; noun plurals (راتوں, باتیں) are not.
-- `js/guesses.js`: everything else the game accepts as a guess. This list is automatic and lenient, so it
+- `www/js/guesses.js`: everything else the game accepts as a guess. This list is automatic and lenient, so it
   includes names, plurals and some oddities.
 
 To add a word, put it on its own line in either file, then run `npm test`. It checks that every word is

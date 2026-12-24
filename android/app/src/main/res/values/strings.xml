@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">الفاظ</string>
+    <string name="title_activity_main">الفاظ</string>
+    <string name="package_name">com.heyimhussain.alfaaz</string>
+    <string name="custom_url_scheme">com.heyimhussain.alfaaz</string>
+</resources>

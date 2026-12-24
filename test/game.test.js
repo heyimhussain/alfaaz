@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game, scoreGuess } from '../js/game.js';
-import { splitWord, toLetter } from '../js/letters.js';
-import { ANSWERS } from '../js/answers.js';
-import { EXTRA_GUESSES } from '../js/guesses.js';
-import { parseStats, recordGame, summarize } from '../js/stats.js';
-import { isAllowedGuess } from '../js/words.js';
+import { Game, scoreGuess } from '../www/js/game.js';
+import { splitWord, toLetter } from '../www/js/letters.js';
+import { ANSWERS } from '../www/js/answers.js';
+import { EXTRA_GUESSES } from '../www/js/guesses.js';
+import { parseSavedGame } from '../www/js/saved-game.js';
+import { parseStats, recordGame, summarize } from '../www/js/stats.js';
+import { isAllowedGuess } from '../www/js/words.js';
 
 const score = (guess, answer = 'الفاظ') =>
   scoreGuess(splitWord(guess), splitWord(answer)).map((r) => r[0]).join('');
@@ -64,4 +65,17 @@ test('ignores damaged saved stats', () => {
   for (const bad of ['{oops', 'null', '5', '{"wins":"x","streak":-1}', '{"wins":[1.5,null]}']) {
     assert.deepEqual(parseStats(bad), parseStats(null), bad);
   }
+});
+
+test('restores an unfinished game and ignores anything else', () => {
+  const saved = { answer: 'الفاظ', guesses: ['زندگی', 'چھوٹی'] };
+  assert.deepEqual(parseSavedGame(JSON.stringify(saved)), saved);
+  const bad = [
+    null, 'null', '{oops', '{}',
+    JSON.stringify({ answer: 'ببببب', guesses: [] }), // not an answer
+    JSON.stringify({ answer: 'الفاظ', guesses: ['ببببب'] }), // not a word
+    JSON.stringify({ answer: 'الفاظ', guesses: ['الفاظ'] }), // already won
+    JSON.stringify({ answer: 'الفاظ', guesses: Array(6).fill('زندگی') }), // already lost
+  ];
+  for (const json of bad) assert.equal(parseSavedGame(json), null, json);
 });
