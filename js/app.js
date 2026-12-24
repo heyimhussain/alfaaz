@@ -11,6 +11,7 @@ const preview = $('preview');
 const message = $('message');
 const toast = $('toast');
 const again = $('again');
+const help = $('help');
 const languageButtons = document.querySelectorAll('[data-lang]');
 
 const STATE_RANK = { absent: 1, present: 2, correct: 3 };
@@ -87,20 +88,19 @@ function renderLanguage() {
   for (const node of document.querySelectorAll('[data-letter][data-state]')) labelLetter(node);
   if (status) message.textContent = text(...status);
   renderHome();
+  renderStats();
 }
 
-const onHome = () => !$('home').hidden;
-
-// The address decides the screen, so the back button works: #play is the game, anything else is home.
+// The address decides the screen, so the back button works: #play, #stats, or anything else for home.
 function showScreen() {
-  const playing = location.hash === '#play';
-  document.querySelector('dialog[open]')?.close();
-  $('home').hidden = playing;
-  $('game').hidden = !playing;
-  $('home-open').hidden = !playing;
-  $('help-open').hidden = playing;
-  $('header-logo').classList.toggle('away', !playing);
+  const screen = { '#play': 'game', '#stats': 'stats' }[location.hash] ?? 'home';
+  for (const id of ['home', 'stats', 'game']) $(id).hidden = id !== screen;
+  $('home-open').hidden = screen === 'home';
+  $('help-open').hidden = screen !== 'home';
+  $('header-logo').classList.toggle('away', screen === 'home');
+  help.close();
   renderHome();
+  renderStats();
 }
 
 function play() {
@@ -111,7 +111,9 @@ function play() {
 function renderHome() {
   const started = game && game.status === 'playing' && (game.guessCount > 0 || game.current.length > 0);
   $('play').textContent = text(started || busy ? 'resume' : 'play');
+}
 
+function renderStats() {
   const { played, winRate } = summarize(stats);
   $('stat-played').textContent = text('number', played);
   $('stat-rate').textContent = text('percent', winRate);
@@ -270,6 +272,7 @@ async function submit() {
   again.hidden = game.status === 'playing';
   busy = false;
   renderHome();
+  renderStats();
 }
 
 async function revealTile(tile, letter, state, delay) {
@@ -299,13 +302,14 @@ async function joinRow(row) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (help.open || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Enter') {
     if (e.target.closest?.('button')) return; // let a focused button do its own thing
-    if (onHome()) play();
+    if (!$('home').hidden) play();
+    else if ($('game').hidden) return;
     else if (game.status === 'playing') submit();
     else if (!busy) newGame();
-  } else if (onHome()) {
+  } else if ($('game').hidden) {
     return;
   } else if (e.key === 'Backspace') {
     eraseLetter();
@@ -326,13 +330,11 @@ $('home-open').addEventListener('click', () => location.replace('#home'));
 addEventListener('hashchange', () => crossfade(showScreen));
 for (const button of languageButtons) button.addEventListener('click', () => setLanguage(button.dataset.lang));
 $('theme').addEventListener('click', toggleTheme);
-$('help-open').addEventListener('click', () => $('help').showModal());
-$('stats-open').addEventListener('click', () => $('stats').showModal());
-for (const dialog of document.querySelectorAll('dialog')) {
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog) dialog.close(); // click on the backdrop
-  });
-}
+$('help-open').addEventListener('click', () => help.showModal());
+$('stats-open').addEventListener('click', () => { location.hash = 'stats'; });
+help.addEventListener('click', (e) => {
+  if (e.target === help) help.close(); // click on the backdrop
+});
 
 buildKeyboard();
 renderLanguage();

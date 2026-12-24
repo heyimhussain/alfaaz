@@ -57,6 +57,18 @@
     <button id="stats-open" type="button" data-text="stats"></button>
   </main>
 
+  <main id="stats" hidden>
+    <h1 data-text="stats"></h1>
+    <dl>
+      <div><dt data-text="played"></dt><dd id="stat-played"></dd></div>
+      <div><dt data-text="winRate"></dt><dd id="stat-rate"></dd></div>
+      <div><dt data-text="streak"></dt><dd id="stat-streak"></dd></div>
+      <div><dt data-text="bestStreak"></dt><dd id="stat-best"></dd></div>
+    </dl>
+    <h2 data-text="winsByTries"></h2>
+    <ol id="win-bars"></ol>
+  </main>
+
   <main id="game" hidden>
     <div class="play">
       <div id="board" dir="rtl" lang="ur"></div>
@@ -79,19 +91,6 @@
       <li><span class="tile" data-state="absent">ب</span><span data-text="helpAbsent"></span></li>
     </ul>
     <p data-text="helpLetters"></p>
-    <form method="dialog"><button data-text="close"></button></form>
-  </dialog>
-
-  <dialog id="stats" aria-labelledby="stats-title">
-    <h2 id="stats-title" data-text="stats"></h2>
-    <dl>
-      <div><dt data-text="played"></dt><dd id="stat-played"></dd></div>
-      <div><dt data-text="winRate"></dt><dd id="stat-rate"></dd></div>
-      <div><dt data-text="streak"></dt><dd id="stat-streak"></dd></div>
-      <div><dt data-text="bestStreak"></dt><dd id="stat-best"></dd></div>
-    </dl>
-    <h3 data-text="winsByTries"></h3>
-    <ol id="win-bars"></ol>
     <form method="dialog"><button data-text="close"></button></form>
   </dialog>
 
