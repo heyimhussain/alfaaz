@@ -17,7 +17,8 @@ npm test
 
 ## Where things are
 
-- `js/words.js`: the answer list (just الفاظ for now) and the guess check. The dictionary goes here.
+- `js/answers.js`, `js/guesses.js`: the word lists. See [WORDS.md](WORDS.md) for how to add words and where they came from.
+- `js/words.js`: picks the answer and checks guesses.
 - `js/letters.js`: keyboard layout, typing on English and Arabic keyboards, splitting words into letters.
 - `js/game.js`: rules and scoring, with no browser code.
 - `js/strings.js`: interface text in Urdu and English.

@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game, scoreGuess } from '../js/game.js';
 import { splitWord, toLetter } from '../js/letters.js';
-import { ANSWERS } from '../js/words.js';
+import { ANSWERS } from '../js/answers.js';
+import { EXTRA_GUESSES } from '../js/guesses.js';
+import { isAllowedGuess } from '../js/words.js';
 
 const score = (guess, answer = 'الفاظ') =>
   scoreGuess(splitWord(guess), splitWord(answer)).map((r) => r[0]).join('');
@@ -25,8 +27,17 @@ test('normalizes typed characters', () => {
   assert.deepEqual(splitWord('ا\u0653م'), ['آ', 'م']); // decomposed alif madda
 });
 
-test('every answer is five letters', () => {
-  for (const word of ANSWERS) assert.doesNotThrow(() => new Game(word), word);
+test('every listed word is five game letters, spelled the way the game types it', () => {
+  const words = [...ANSWERS, ...EXTRA_GUESSES];
+  const bad = words.filter((w) => splitWord(w).length !== 5 || splitWord(w).join('') !== w);
+  assert.deepEqual(bad, []);
+  assert.deepEqual(words.filter((w, i) => words.indexOf(w) !== i), []);
+});
+
+test('accepts listed words as guesses and rejects the rest', () => {
+  assert.ok(isAllowedGuess('الفاظ'));
+  assert.ok(isAllowedGuess(EXTRA_GUESSES[0]));
+  assert.ok(!isAllowedGuess('ببببب'));
 });
 
 test('ends in a win or after six guesses', () => {

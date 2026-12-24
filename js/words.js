@@ -1,10 +1,10 @@
-// Placeholder word list. Every word must be exactly five letters (see splitWord).
-export const ANSWERS = ['الفاظ'];
+import { ANSWERS } from './answers.js';
+import { EXTRA_GUESSES } from './guesses.js';
 
-// TODO: once there is a dictionary, reject guesses that aren't in it.
-// Until then any five letters count as a guess.
+const ALLOWED = new Set([...ANSWERS, ...EXTRA_GUESSES]);
+
 export function isAllowedGuess(word) {
-  return true;
+  return ALLOWED.has(word);
 }
 
 export function pickAnswer() {
