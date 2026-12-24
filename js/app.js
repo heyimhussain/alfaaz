@@ -52,9 +52,14 @@ function setLanguage(next) {
 // The starting mode is set in index.html: the saved choice, or else the device's setting.
 function toggleTheme() {
   const root = document.documentElement;
-  root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark';
-  save('alfaaz-theme', root.dataset.mode);
-  renderTheme();
+  const change = () => {
+    root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark';
+    save('alfaaz-theme', root.dataset.mode);
+    renderTheme();
+  };
+  // Crossfade the whole page. Browsers without view transitions just switch.
+  if (reducedMotion.matches || !document.startViewTransition) return change();
+  document.startViewTransition(change).ready.catch(() => {}); // rejects if a second click cuts it short
 }
 
 function renderTheme() {

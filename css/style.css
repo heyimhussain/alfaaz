@@ -223,3 +223,10 @@ dialog ul { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 10
 dialog li { display: flex; align-items: center; gap: 14px; line-height: 1.45; }
 dialog .tile { --tile: 42px; flex: none; }
 dialog form button { width: 100%; height: 44px; margin-top: 20px; border-radius: 10px; }
+
+/* Light/dark crossfade. Taps still reach the page while it runs. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: .35s;
+  animation-timing-function: ease;
+}
