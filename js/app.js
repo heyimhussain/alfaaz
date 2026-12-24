@@ -11,7 +11,6 @@ const preview = $('preview');
 const message = $('message');
 const toast = $('toast');
 const again = $('again');
-const help = $('help');
 const languageButtons = document.querySelectorAll('[data-lang]');
 
 const STATE_RANK = { absent: 1, present: 2, correct: 3 };
@@ -95,6 +94,7 @@ const onHome = () => !$('home').hidden;
 // The address decides the screen, so the back button works: #play is the game, anything else is home.
 function showScreen() {
   const playing = location.hash === '#play';
+  document.querySelector('dialog[open]')?.close();
   $('home').hidden = playing;
   $('game').hidden = !playing;
   $('home-open').hidden = !playing;
@@ -299,7 +299,7 @@ async function joinRow(row) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (help.open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Enter') {
     if (e.target.closest?.('button')) return; // let a focused button do its own thing
     if (onHome()) play();
@@ -326,10 +326,13 @@ $('home-open').addEventListener('click', () => location.replace('#home'));
 addEventListener('hashchange', () => crossfade(showScreen));
 for (const button of languageButtons) button.addEventListener('click', () => setLanguage(button.dataset.lang));
 $('theme').addEventListener('click', toggleTheme);
-$('help-open').addEventListener('click', () => help.showModal());
-help.addEventListener('click', (e) => {
-  if (e.target === help) help.close(); // click on the backdrop
-});
+$('help-open').addEventListener('click', () => $('help').showModal());
+$('stats-open').addEventListener('click', () => $('stats').showModal());
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close(); // click on the backdrop
+  });
+}
 
 buildKeyboard();
 renderLanguage();
