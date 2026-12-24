@@ -3,7 +3,8 @@ const urduNumber = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'
 
 export const STRINGS = {
   ur: {
-    switchTo: 'English',
+    toDark: 'ڈارک موڈ',
+    toLight: 'لائٹ موڈ',
     help: 'کھیلنے کا طریقہ',
     helpIntro: 'چھ کوششوں میں پانچ حرفی لفظ بوجھیں۔ خانے دائیں سے بائیں بھرتے ہیں۔',
     helpCorrect: 'حرف درست جگہ پر ہے',
@@ -25,7 +26,8 @@ export const STRINGS = {
     absent: 'لفظ میں نہیں ہے',
   },
   en: {
-    switchTo: 'اردو',
+    toDark: 'Switch to dark mode',
+    toLight: 'Switch to light mode',
     help: 'How to play',
     helpIntro: 'Guess the five-letter Urdu word in six tries. Tiles fill from right to left.',
     helpCorrect: 'The letter is in the right spot',

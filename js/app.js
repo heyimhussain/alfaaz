@@ -10,6 +10,7 @@ const preview = $('preview');
 const message = $('message');
 const again = $('again');
 const help = $('help');
+const languageButtons = document.querySelectorAll('[data-lang]');
 
 const STATE_RANK = { absent: 1, present: 2, correct: 3 };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -17,7 +18,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let game;
 let busy = false; // true while a row is being revealed
 const keys = new Map();
-let lang = loadLanguage();
+let lang = load('alfaaz-language') === 'en' ? 'en' : 'ur';
 let status = null; // [string name, argument], kept so it can be redrawn in the other language
 
 const text = (name, arg) => {
@@ -25,28 +26,53 @@ const text = (name, arg) => {
   return typeof value === 'function' ? value(arg) : value;
 };
 
-// Storage can be blocked, in which case the choice just isn't remembered.
-function loadLanguage() {
+// Storage can be blocked, in which case choices just aren't remembered.
+function load(name) {
   try {
-    return localStorage.getItem('alfaaz-language') === 'en' ? 'en' : 'ur';
+    return localStorage.getItem(name);
   } catch {
-    return 'ur';
+    return null;
   }
+}
+
+function save(name, value) {
+  try {
+    localStorage.setItem(name, value);
+  } catch {}
 }
 
 function setLanguage(next) {
   lang = next;
-  try {
-    localStorage.setItem('alfaaz-language', lang);
-  } catch {}
+  save('alfaaz-language', lang);
   renderLanguage();
+}
+
+// The starting mode is set in index.html: the saved choice, or else the device's setting.
+function toggleTheme() {
+  const root = document.documentElement;
+  root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark';
+  save('alfaaz-theme', root.dataset.mode);
+  renderTheme();
+}
+
+function renderTheme() {
+  const dark = document.documentElement.dataset.mode === 'dark';
+  const label = text(dark ? 'toLight' : 'toDark');
+  $('theme').setAttribute('aria-label', label);
+  $('theme').title = label;
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#121213' : '#ffffff';
 }
 
 function renderLanguage() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = text(node.dataset.text);
-  $('language').lang = lang === 'ur' ? 'en' : 'ur';
+  for (const node of document.querySelectorAll('[data-label]')) {
+    node.title = text(node.dataset.label);
+    node.setAttribute('aria-label', node.title);
+  }
+  for (const button of languageButtons) button.setAttribute('aria-pressed', button.dataset.lang === lang);
+  renderTheme();
   for (const node of document.querySelectorAll('[data-letter][data-state]')) labelLetter(node);
   if (status) message.textContent = text(...status);
 }
@@ -217,7 +243,8 @@ document.addEventListener('mousedown', (e) => {
 });
 
 again.addEventListener('click', newGame);
-$('language').addEventListener('click', () => setLanguage(lang === 'ur' ? 'en' : 'ur'));
+for (const button of languageButtons) button.addEventListener('click', () => setLanguage(button.dataset.lang));
+$('theme').addEventListener('click', toggleTheme);
 $('help-open').addEventListener('click', () => help.showModal());
 help.addEventListener('click', (e) => {
   if (e.target === help) help.close(); // click on the backdrop
