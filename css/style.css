@@ -1,4 +1,4 @@
-/* Vazirmatn is the interface font for both scripts. Nastaliq is only for the title and whole words. */
+/* Vazirmatn is the only font. It covers both Urdu and English. */
 @font-face {
   font-family: 'Vazirmatn';
   src: url(../fonts/vazirmatn.woff2) format('woff2');
@@ -12,12 +12,6 @@
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+0000-00FF, U+2013-2014, U+2018-201D;
-}
-@font-face {
-  font-family: 'Noto Nastaliq Urdu';
-  src: url(../fonts/noto-nastaliq-urdu.woff2) format('woff2');
-  font-weight: 400 700;
-  font-display: swap;
 }
 
 /* Wordle's light and dark colours. */
@@ -36,7 +30,6 @@
   --present: #c9b458;
   --absent: #787c7e;
   --ui: 'Vazirmatn', system-ui, sans-serif;
-  --script: 'Noto Nastaliq Urdu', serif;
   --gap: 5px;
   --header: 56px;
   --status: 64px;
@@ -88,7 +81,7 @@ header {
   align-items: center;
   border-bottom: 1px solid var(--line);
 }
-h1 { font: 700 26px/1 var(--script); height: 1.8em; line-height: 1.7em; }
+h1 { font-size: 26px; font-weight: 700; line-height: 1; }
 
 .languages { justify-self: start; display: flex; padding: 3px; border-radius: 10px; background: var(--track); }
 .languages button {
@@ -97,11 +90,12 @@ h1 { font: 700 26px/1 var(--script); height: 1.8em; line-height: 1.7em; }
   padding: 0 9px;
   border-radius: 7px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 32px;
 }
 .languages button:hover { color: var(--ink); }
-.languages [aria-pressed='true'] { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .18); }
+.languages [aria-pressed='true'] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .18); }
 [data-mode='dark'] .languages [aria-pressed='true'] { background: #4a4a4d; }
 
 .tools { justify-self: end; display: flex; }
@@ -146,11 +140,12 @@ main {
   inset: 0;
   display: grid;
   place-items: center;
-  padding-bottom: calc(var(--tile) * .12);
   border-radius: 4px;
   background: var(--correct);
   color: #ffffff;
-  font: 700 calc(var(--tile) * .56) / 1 var(--script);
+  font-size: calc(var(--tile) * .52);
+  font-weight: 700;
+  line-height: 1;
 }
 
 .play { position: relative; }
@@ -177,7 +172,8 @@ main {
 #toast.visible { opacity: 1; visibility: visible; transition: none; }
 
 #status { height: var(--status); display: flex; align-items: center; justify-content: center; gap: 14px; }
-#preview { font: 500 28px / var(--status) var(--script); }
+#preview { font-size: 28px; font-weight: 700; line-height: 1; }
+#message { font-weight: 600; }
 #preview:empty, #message:empty { display: none; }
 #again, dialog form button {
   height: 40px;
@@ -205,7 +201,7 @@ main {
 }
 .key:hover { background-color: var(--key-hover); }
 .key:active { transform: translateY(1px); }
-.key-wide { flex-grow: 1.7; font-size: 13px; }
+.key-wide { flex-grow: 1.7; font-size: 14px; }
 .key[data-state='correct'] { background-color: var(--correct); }
 .key[data-state='present'] { background-color: var(--present); }
 .key[data-state='absent'] { background-color: var(--absent); }
