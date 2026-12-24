@@ -1,0 +1,148 @@
+/* Colours come from Multani blue tilework: cobalt, turquoise and white glaze. */
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  src: url(../fonts/noto-nastaliq-urdu.woff2) format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url(../fonts/vazirmatn.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --cobalt: #1f3fae;
+  --cobalt-deep: #162c7e;
+  --turquoise: #35c4c4;
+  --glaze: #ffffff;
+  --correct: #12805a;
+  --present: #ffc83d;
+  --script: 'Noto Nastaliq Urdu', serif;
+  --letters: 'Vazirmatn', 'Noto Sans Arabic', sans-serif;
+  --gap: 5px;
+  /* Fit six rows between the header and the keyboard on short screens. */
+  --tile: clamp(34px, min((100vw - 60px) / 5, (100dvh - 442px) / 6), 66px);
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--cobalt);
+  color: var(--glaze);
+  font: 16px/2.2 var(--script);
+}
+
+.frieze {
+  height: 16px;
+  flex: none;
+  background: var(--turquoise) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cpath d='M16 0l8 8-8 8-8-8z' fill='%23fff'/%3E%3Cpath d='M16 4l4 4-4 4-4-4z' fill='%231f3fae'/%3E%3Cpath d='M0 0l8 8-8 8zM32 0l-8 8 8 8z' fill='%231f3fae'/%3E%3Cpath d='M0 5l3 3-3 3zM32 5l-3 3 3 3z' fill='%23fff'/%3E%3C/svg%3E") center / 32px 16px repeat-x;
+}
+
+header, main { width: min(100%, 500px); margin-inline: auto; padding-inline: 10px; }
+
+header { display: flex; align-items: center; justify-content: space-between; height: 72px; flex: none; }
+h1 { font-size: 34px; font-weight: 700; line-height: 72px; }
+
+main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding-bottom: 10px; }
+
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--turquoise); outline-offset: 2px; }
+
+.plain { background: none; padding: 0 8px; min-height: 44px; font-size: 15px; }
+.plain:hover { color: var(--turquoise); }
+
+#board { display: grid; gap: var(--gap); }
+.row { position: relative; display: grid; grid-template-columns: repeat(5, var(--tile)); gap: var(--gap); }
+
+.tile {
+  width: var(--tile);
+  height: var(--tile);
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  border: 2px solid #7f95e0;
+  font: 700 calc(var(--tile) * .52) / 1 var(--letters);
+}
+.tile.filled { background: var(--glaze); border-color: var(--glaze); color: var(--cobalt); }
+.tile[data-state='correct'] { background: var(--correct); border-color: var(--correct); color: var(--glaze); }
+.tile[data-state='present'] { background: var(--present); border-color: var(--present); color: var(--cobalt-deep); }
+.tile[data-state='absent'] { background: var(--cobalt-deep); border-color: var(--cobalt-deep); color: #c3cef5; }
+
+.joined {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--correct);
+  font-size: calc(var(--tile) * .56);
+  font-weight: 700;
+  line-height: 1;
+  padding-bottom: calc(var(--tile) * .12);
+}
+
+#status { height: 68px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+#preview { font-size: 30px; line-height: 68px; }
+#preview:empty, #message:empty { display: none; }
+#again, dialog button {
+  background: var(--turquoise);
+  color: var(--cobalt-deep);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 4px 16px 0;
+  min-height: 44px;
+  border-radius: 6px;
+}
+#again:hover, dialog button:hover { background: #63d8d8; }
+
+#keyboard { width: 100%; display: grid; gap: 5px; }
+.key-row { display: flex; gap: 5px; }
+.key {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border-radius: 6px;
+  background: var(--glaze);
+  color: var(--cobalt-deep);
+  font: 600 20px/1 var(--letters);
+}
+.key:hover { background: #dfe7ff; }
+.key:active { transform: translateY(1px); }
+.key-wide { flex-grow: 1.6; font-size: 14px; }
+.key-enter { background: var(--turquoise); }
+.key-enter:hover { background: #63d8d8; }
+.key[data-state='correct'] { background: var(--correct); color: var(--glaze); }
+.key[data-state='present'] { background: var(--present); }
+.key[data-state='absent'] { background: var(--cobalt-deep); color: #a9b8ee; }
+
+dialog {
+  margin: auto;
+  width: min(100% - 32px, 400px);
+  padding: 20px 24px 24px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--glaze);
+  color: var(--cobalt-deep);
+}
+dialog::backdrop { background: rgb(12 24 74 / .7); }
+dialog h2 { font-size: 24px; line-height: 2.2; }
+dialog ul { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+dialog li { display: flex; align-items: center; gap: 14px; line-height: 2; }
+dialog .tile { --tile: 44px; flex: none; }
+dialog form { margin-top: 14px; }
+
+@media (max-height: 640px) {
+  :root { --tile: clamp(29px, calc((100dvh - 388px) / 6), 66px); }
+  header { height: 56px; }
+  h1 { font-size: 26px; line-height: 56px; }
+  #status { height: 60px; }
+  #preview { font-size: 24px; line-height: 60px; }
+  .key { height: 40px; }
+}
