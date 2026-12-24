@@ -155,6 +155,7 @@ main {
 
 #status { height: var(--status); display: flex; align-items: center; justify-content: center; gap: 14px; }
 #preview { font: 500 28px / var(--status) var(--script); }
+#preview:not(:empty) + #message { color: var(--ink-soft); font-size: 14px; }
 #preview:empty, #message:empty { display: none; }
 #again, dialog form button {
   height: 40px;

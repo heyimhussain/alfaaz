@@ -139,8 +139,12 @@ function newGame() {
 }
 
 function showStatus(name, arg) {
-  status = [name, arg];
   preview.textContent = '';
+  showMessage(name, arg);
+}
+
+function showMessage(name, arg) {
+  status = [name, arg];
   message.textContent = text(name, arg);
 }
 
@@ -169,7 +173,7 @@ function eraseLetter() {
 }
 
 function rejectGuess(reason) {
-  showStatus(reason);
+  showMessage(reason); // the typed word stays, since it can still be edited
   const x = [0, -7, 7, -4, 4, 0].map((px) => ({ transform: `translateX(${px}px)` }));
   animate(board.children[game.guessCount], x, 320);
 }
