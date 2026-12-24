@@ -8,6 +8,7 @@ const board = $('board');
 const keyboard = $('keyboard');
 const preview = $('preview');
 const message = $('message');
+const toast = $('toast');
 const again = $('again');
 const help = $('help');
 const languageButtons = document.querySelectorAll('[data-lang]');
@@ -16,6 +17,7 @@ const STATE_RANK = { absent: 1, present: 2, correct: 3 };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 let game;
+let toastTimer;
 let busy = false; // true while a row is being revealed
 const keys = new Map();
 let lang = load('alfaaz-language') === 'en' ? 'en' : 'ur';
@@ -139,16 +141,13 @@ function newGame() {
 }
 
 function showStatus(name, arg) {
-  preview.textContent = '';
-  showMessage(name, arg);
-}
-
-function showMessage(name, arg) {
   status = [name, arg];
+  preview.textContent = '';
   message.textContent = text(name, arg);
 }
 
 function renderCurrent() {
+  hideToast();
   [...board.children[game.guessCount].children].forEach((tile, i) => {
     tile.textContent = game.current[i] ?? '';
     tile.classList.toggle('filled', i < game.current.length);
@@ -172,8 +171,24 @@ function eraseLetter() {
   renderCurrent();
 }
 
+// A short message floating over the board, for guesses that can't be entered.
+function showToast(name) {
+  clearTimeout(toastTimer);
+  toast.dataset.text = name;
+  toast.textContent = text(name);
+  // It covers the bottom row, so move it up when that row is being typed in.
+  toast.classList.toggle('raised', game.guessCount === MAX_GUESSES - 1);
+  toast.classList.add('visible');
+  toastTimer = setTimeout(hideToast, 1600);
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  toast.classList.remove('visible');
+}
+
 function rejectGuess(reason) {
-  showMessage(reason); // the typed word stays, since it can still be edited
+  showToast(reason);
   const x = [0, -7, 7, -4, 4, 0].map((px) => ({ transform: `translateX(${px}px)` }));
   animate(board.children[game.guessCount], x, 320);
 }

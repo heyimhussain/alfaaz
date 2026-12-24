@@ -153,9 +153,31 @@ main {
   font: 700 calc(var(--tile) * .56) / 1 var(--script);
 }
 
+.play { position: relative; }
+#toast {
+  position: absolute;
+  bottom: calc((var(--tile) - 38px) / 2);
+  left: 50%;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 38px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .2s, visibility .2s;
+}
+#toast.raised { bottom: calc((var(--tile) - 38px) / 2 + var(--tile) + var(--gap)); }
+#toast.visible { opacity: 1; visibility: visible; transition: none; }
+
 #status { height: var(--status); display: flex; align-items: center; justify-content: center; gap: 14px; }
 #preview { font: 500 28px / var(--status) var(--script); }
-#preview:not(:empty) + #message { color: var(--ink-soft); font-size: 14px; }
 #preview:empty, #message:empty { display: none; }
 #again, dialog form button {
   height: 40px;
