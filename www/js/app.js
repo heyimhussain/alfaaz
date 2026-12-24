@@ -1,4 +1,4 @@
-import { Game, MAX_GUESSES, WORD_LENGTH } from './game.js';
+import { Game, MAX_GUESSES, WORD_LENGTH, unsolvedPositions } from './game.js';
 import { KEY_ROWS, toLetter } from './letters.js';
 import { onBackButton, setSystemBars, vibrate } from './native.js';
 import { parseSavedGame } from './saved-game.js';
@@ -13,6 +13,7 @@ const preview = $('preview');
 const message = $('message');
 const toast = $('toast');
 const again = $('again');
+const hintButton = $('hint');
 const help = $('help');
 const languageButtons = document.querySelectorAll('[data-lang]');
 
@@ -21,6 +22,8 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 let game;
 let guessed = []; // the words guessed so far
+let hint = null; // position of the letter revealed by the hint, once it's used
+let toastStatus = null; // like status, for the toast
 let toastTimer;
 let busy = false; // true while a row is being revealed
 const keys = new Map();
@@ -91,6 +94,7 @@ function renderLanguage() {
   renderTheme();
   for (const node of document.querySelectorAll('[data-letter][data-state]')) labelLetter(node);
   if (status) message.textContent = text(...status);
+  if (toastStatus) toast.textContent = text(...toastStatus);
   renderHome();
   renderStats();
 }
@@ -193,7 +197,7 @@ function newGame() {
 }
 
 // Picks up an unfinished game after the app or page was closed.
-function resumeGame({ answer, guesses }) {
+function resumeGame({ answer, guesses, hint: savedHint }) {
   startGame(answer);
   for (const guess of guesses) {
     const row = board.children[game.guessCount];
@@ -207,15 +211,18 @@ function resumeGame({ answer, guesses }) {
     guessed.push(guess);
   }
   if (guesses.length) showStatus('triesLeft', MAX_GUESSES - game.guessCount);
+  hint = savedHint;
+  renderHint();
 }
 
 function saveGame() {
-  save('alfaaz-game', JSON.stringify(game.status === 'playing' ? { answer: game.answerWord, guesses: guessed } : null));
+  save('alfaaz-game', JSON.stringify(game.status === 'playing' ? { answer: game.answerWord, guesses: guessed, hint } : null));
 }
 
 function startGame(answer) {
   game = new Game(answer);
   guessed = [];
+  hint = null;
   board.replaceChildren(
     ...Array.from({ length: MAX_GUESSES }, () => {
       const row = el('div', 'row');
@@ -228,6 +235,8 @@ function startGame(answer) {
     key.setAttribute('aria-label', letter);
   }
   again.hidden = true;
+  hintButton.hidden = false;
+  renderHint();
   showStatus('start');
 }
 
@@ -265,10 +274,10 @@ function eraseLetter() {
 }
 
 // A short message floating over the board, for guesses that can't be entered.
-function showToast(name) {
+function showToast(name, arg) {
   clearTimeout(toastTimer);
-  toast.dataset.text = name;
-  toast.textContent = text(name);
+  toastStatus = [name, arg];
+  toast.textContent = text(name, arg);
   // It covers the bottom row, so move it up when that row is being typed in.
   toast.classList.toggle('raised', game.guessCount === MAX_GUESSES - 1);
   toast.classList.add('visible');
@@ -278,6 +287,25 @@ function showToast(name) {
 function hideToast() {
   clearTimeout(toastTimer);
   toast.classList.remove('visible');
+}
+
+// Reveals one letter the player hasn't placed yet. One per game.
+function useHint() {
+  if (busy || hint !== null || game.status !== 'playing') return;
+  const open = unsolvedPositions(game.answer, guessed);
+  if (!open.length) return showToast('hintNotNeeded');
+  hint = open[Math.floor(Math.random() * open.length)];
+  saveGame();
+  renderHint();
+  vibrate.key();
+  showToast('hintLetter', [hint + 1, game.answer[hint]]);
+  animate(board.children[game.guessCount].children[hint], [{ transform: 'scale(1.25)' }, { transform: 'none' }], 250);
+}
+
+// Shows the hinted letter faintly in the row being typed, until a letter covers it.
+function renderHint() {
+  hintButton.disabled = hint !== null;
+  if (hint !== null) board.children[game.guessCount].children[hint].dataset.hint = game.answer[hint];
 }
 
 function rejectGuess(reason) {
@@ -315,6 +343,8 @@ async function submit() {
     showStatus('triesLeft', MAX_GUESSES - game.guessCount);
   }
   again.hidden = game.status === 'playing';
+  hintButton.hidden = game.status !== 'playing';
+  if (game.status === 'playing') renderHint();
   busy = false;
   renderHome();
   renderStats();
@@ -374,6 +404,7 @@ document.addEventListener('mousedown', (e) => {
 });
 
 again.addEventListener('click', newGame);
+hintButton.addEventListener('click', useHint);
 $('play').addEventListener('click', play);
 $('home-open').addEventListener('click', goHome);
 onBackButton(goHome);

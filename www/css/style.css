@@ -193,6 +193,8 @@ h1 .logo { height: 92px; }
   font: 700 calc(var(--tile) * .52) / 1 var(--ui);
 }
 .tile.filled { border-color: var(--line-filled); }
+.tile[data-hint]:not(.filled, [data-state]) { border: 2px dashed var(--correct); }
+.tile[data-hint]:not(.filled, [data-state])::before { content: attr(data-hint); color: var(--correct); }
 .tile[data-state] { border-color: transparent; background-clip: border-box; background-origin: border-box; }
 [data-state] { color: #ffffff; }
 [data-state='correct'] { background-color: var(--correct); }
@@ -235,9 +237,11 @@ h1 .logo { height: 92px; }
 #toast.raised { bottom: calc((var(--tile) - 38px) / 2 + var(--tile) + var(--gap)); }
 #toast.visible { opacity: 1; visibility: visible; transition: none; }
 
-#status { height: var(--status); display: flex; align-items: center; justify-content: center; gap: 14px; }
+#status { position: relative; width: 100%; height: var(--status); display: flex; align-items: center; justify-content: center; gap: 14px; }
 #preview { font-size: 28px; font-weight: 700; line-height: 1; }
 #message { font-weight: 600; }
+#hint { position: absolute; right: 0; }
+#hint:disabled { opacity: .3; cursor: default; background: none; }
 #preview:empty, #message:empty { display: none; }
 #again, dialog form button {
   height: 40px;
@@ -291,4 +295,9 @@ dialog form button { width: 100%; height: 44px; margin-top: 20px; border-radius:
 ::view-transition-old(root), ::view-transition-new(root) {
   animation-duration: .35s;
   animation-timing-function: ease;
+}
+
+/* Keep the help on one screen on the smallest phones. */
+@media (max-height: 600px) {
+  dialog { padding: 16px 20px; }
 }

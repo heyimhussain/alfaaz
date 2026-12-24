@@ -18,6 +18,11 @@ export function scoreGuess(guess, answer) {
   return result;
 }
 
+// Positions of the answer that no guess has got right yet.
+export function unsolvedPositions(answer, guesses) {
+  return answer.map((_, i) => i).filter((i) => !guesses.some((guess) => guess[i] === answer[i]));
+}
+
 export class Game {
   constructor(answerWord) {
     this.answerWord = answerWord;

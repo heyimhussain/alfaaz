@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Game, scoreGuess } from '../www/js/game.js';
+import { Game, scoreGuess, unsolvedPositions } from '../www/js/game.js';
 import { splitWord, toLetter } from '../www/js/letters.js';
 import { ANSWERS } from '../www/js/answers.js';
 import { EXTRA_GUESSES } from '../www/js/guesses.js';
@@ -68,8 +68,9 @@ test('ignores damaged saved stats', () => {
 });
 
 test('restores an unfinished game and ignores anything else', () => {
-  const saved = { answer: 'الفاظ', guesses: ['زندگی', 'چھوٹی'] };
+  const saved = { answer: 'الفاظ', guesses: ['زندگی', 'چھوٹی'], hint: 2 };
   assert.deepEqual(parseSavedGame(JSON.stringify(saved)), saved);
+  for (const hint of [undefined, null, 5, -1, 'x']) assert.equal(parseSavedGame(JSON.stringify({ ...saved, hint })).hint, null);
   const bad = [
     null, 'null', '{oops', '{}',
     JSON.stringify({ answer: 'ببببب', guesses: [] }), // not an answer
@@ -78,4 +79,11 @@ test('restores an unfinished game and ignores anything else', () => {
     JSON.stringify({ answer: 'الفاظ', guesses: Array(6).fill('زندگی') }), // already lost
   ];
   for (const json of bad) assert.equal(parseSavedGame(json), null, json);
+});
+
+test('hints only offer letters that have not been placed yet', () => {
+  const open = (...guesses) => unsolvedPositions(splitWord('الفاظ'), guesses.map(splitWord));
+  assert.deepEqual(open(), [0, 1, 2, 3, 4]);
+  assert.deepEqual(open('افواج'), [1, 2, 4]);
+  assert.deepEqual(open('افواج', 'الفاظ'), []);
 });
