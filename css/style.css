@@ -14,7 +14,7 @@
   unicode-range: U+0000-00FF, U+2013-2014, U+2018-201D;
 }
 
-/* Wordle's light and dark colours. */
+/* Wordle's light and dark greys, with a brighter green and yellow. */
 :root {
   color-scheme: light;
   --ink: #1a1a1b;
@@ -26,12 +26,12 @@
   --line-filled: #878a8c;
   --key: #d3d6da;
   --key-hover: #c4c8cd;
-  --correct: #6aaa64;
-  --present: #c9b458;
+  --correct: #55b74e;
+  --present: #dfb322;
   --absent: #787c7e;
   --ui: 'Vazirmatn', system-ui, sans-serif;
   --gap: 5px;
-  --header: 74px;
+  --header: 70px;
   --status: 64px;
   --key-height: 46px;
   --top: 14px;
@@ -50,8 +50,8 @@
   --line-filled: #565758;
   --key: #818384;
   --key-hover: #919395;
-  --correct: #538d4e;
-  --present: #b59f3b;
+  --correct: #55b74e;
+  --present: #dfb322;
   --absent: #3a3a3c;
 }
 @media (max-height: 640px) {
@@ -82,7 +82,7 @@ header {
   border-bottom: 1px solid var(--line);
 }
 h1 { line-height: 0; }
-.logo { display: block; height: calc(var(--header) - 22px); fill: currentColor; }
+.logo { display: block; height: calc(var(--header) - 28px); fill: currentColor; }
 .dot-correct { fill: var(--correct); }
 .dot-present { fill: var(--present); }
 
@@ -101,7 +101,7 @@ h1 { line-height: 0; }
 .languages [aria-pressed='true'] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .18); }
 [data-mode='dark'] .languages [aria-pressed='true'] { background: #4a4a4d; }
 
-@media (max-width: 350px) {
+@media (max-width: 430px) {
   .languages button { min-width: 42px; padding: 0 6px; font-size: 13px; }
 }
 
